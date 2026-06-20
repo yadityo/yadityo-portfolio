@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yahya Dian Prastyo — Web & Mobile Engineer</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Manrope', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#2563EB',
+                            lightBlue: '#3B82F6',
+                            bgLight: '#FFFFFF',
+                            bgDark: '#09090B',
+                            cardDark: '#18181B',
+                            textLight: '#111827',
+                            textLightMuted: '#6B7280',
+                            textDark: '#FAFAFA',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* CSS Variables for precise animation tuning */
+        :root {
+            --grid-opacity: 0.05;
+            --blueprint-color: rgba(37, 99, 235, 0.1);
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(107, 114, 128, 0.3);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.5);
+        }
+
+        /* Blueprint grid pattern */
+        .blueprint-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+        }
+        .dark .blueprint-grid {
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        }
+
+        /* Architectural structural overlay lines */
+        .blueprint-line-v {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, rgba(37, 99, 235, 0) 0%, rgba(37, 99, 235, 0.07) 15%, rgba(37, 99, 235, 0.07) 85%, rgba(37, 99, 235, 0) 100%);
+            pointer-events: none;
+        }
+        .blueprint-line-h {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(to right, rgba(37, 99, 235, 0) 0%, rgba(37, 99, 235, 0.07) 15%, rgba(37, 99, 235, 0.07) 85%, rgba(37, 99, 235, 0) 100%);
+            pointer-events: none;
+        }
+
+        /* Smooth animation states */
+        .transition-theme {
+            transition: background-color 0.5s ease, border-color 0.5s ease, color 0.3s ease;
+        }
+
+        /* Custom subtle cursor details for interactive elements */
+        .hover-lift {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hover-lift:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Scroll Triggered Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* CSS Tooltip */
+        .tooltip {
+            position: relative;
+        }
+        .tooltip::before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: #111827;
+            color: #fff;
+            font-size: 11px;
+            font-family: monospace;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .tooltip:hover::before {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        /* Grid crosshair decoration */
+        .blueprint-plus {
+            position: relative;
+        }
+        .blueprint-plus::after {
+            content: '+';
+            position: absolute;
+            font-family: monospace;
+            font-size: 12px;
+            font-weight: 300;
+            color: rgba(37, 99, 235, 0.3);
+            pointer-events: none;
+        }
+        .top-left-plus::after { top: -6px; left: -5px; }
+        .top-right-plus::after { top: -6px; right: -5px; }
+        .bottom-left-plus::after { bottom: -8px; left: -5px; }
+        .bottom-right-plus::after { bottom: -8px; right: -5px; }
+    </style>
+</head>
+<body class="bg-brand-bgLight text-brand-textLight dark:bg-brand-bgDark dark:text-brand-textDark font-sans transition-theme overflow-x-hidden antialiased">
+
+    <!-- Thin blueprint decorative lines mimicking technical layout design -->
+    <div class="fixed inset-0 pointer-events-none z-10 select-none opacity-50">
+        <div class="blueprint-line-v left-[8%]"></div>
+        <div class="blueprint-line-v left-[50%] hidden md:block"></div>
+        <div class="blueprint-line-v right-[8%]"></div>
+    </div>
+
+    <!-- Dynamic Animated Grid Pattern on Background (Canvas) -->
+    <div class="fixed inset-0 blueprint-grid pointer-events-none z-0"></div>
+    <canvas id="interactive-grid-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-40"></canvas>
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen" class="fixed inset-0 z-50 bg-white dark:bg-brand-bgDark flex flex-col justify-between p-8 md:p-16 transition-opacity duration-1000">
+        <div class="flex justify-between items-center w-full">
+            <span class="font-mono text-xs tracking-widest text-blue-600 dark:text-blue-400 font-bold">YAHYA.DIAN_SYSTEMS.v1</span>
+            <span id="load-percentage" class="font-mono text-xs font-semibold">00%</span>
+        </div>
+        
+        <div class="flex flex-col items-start max-w-xl self-center w-full my-auto">
+            <div class="overflow-hidden mb-4">
+                <h1 class="text-4xl md:text-6xl font-display font-bold tracking-tight transform translate-y-full transition-transform duration-700" id="loading-title">
+                    YAHYA DIAN P.
+                </h1>
+            </div>
+            <p class="font-mono text-xs tracking-wider opacity-60 mb-8 max-w-md">
+                ENGINEERING SCALABLE WEB & MOBILE PLATFORMS WITH METICULOUS BLUEPRINT GRAPHICS AND CLEAN DATA PERSISTENCE.
+            </p>
+            <div class="w-full bg-gray-100 dark:bg-neutral-800 h-[2px] relative overflow-hidden">
+                <div id="loading-progress" class="absolute left-0 top-0 bottom-0 bg-blue-600 w-0 transition-all duration-300"></div>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-center w-full font-mono text-[10px] tracking-widest opacity-40">
+            <span>BANDUNG, INDONESIA</span>
+            <span>© 2026 YAHYA DIAN PRASTYO. ALL RIGHTS RESERVED.</span>
+        </div>
+    </div>
+
+    <!-- MAIN STICKY NAVIGATION BAR (DESKTOP) -->
+    <header id="desktop-nav" class="fixed top-0 left-0 right-0 z-40 bg-white/70 dark:bg-brand-bgDark/70 backdrop-blur-md border-b border-black/[0.08] dark:border-white/[0.08] px-8 py-4 transition-all duration-300 hidden md:block">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- Brand Mark / Logo -->
+            <a href="#hero" class="flex items-center space-x-3 group">
+                <span class="font-mono text-sm font-bold bg-blue-600 text-white w-8 h-8 flex items-center justify-center tracking-tighter">YD</span>
+                <div>
+                    <span class="block font-bold tracking-tight text-sm">YAHYA DIAN</span>
+                    <span class="block font-mono text-[9px] opacity-50 tracking-wider">WEB & MOBILE ENGINEER</span>
+                </div>
+            </a>
+
+            <!-- Menu Navigation -->
+            <nav class="flex items-center space-x-8 font-mono text-xs font-medium">
+                <a href="#about" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors py-1 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1px] after:bg-blue-600 after:scale-x-0 hover:after:scale-x-100 after:transition-transform duration-300">[01] BIOGRAPHY</a>
+                <a href="#skills" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors py-1 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1px] after:bg-blue-600 after:scale-x-0 hover:after:scale-x-100 after:transition-transform duration-300">[02] TECH</a>
+                <a href="#experience" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors py-1 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1px] after:bg-blue-600 after:scale-x-0 hover:after:scale-x-100 after:transition-transform duration-300">[03] TIMELINE</a>
+                <a href="#projects" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors py-1 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1px] after:bg-blue-600 after:scale-x-0 hover:after:scale-x-100 after:transition-transform duration-300">[04] ARCHITECTURE</a>
+                <a href="#blog" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors py-1 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1px] after:bg-blue-600 after:scale-x-0 hover:after:scale-x-100 after:transition-transform duration-300">[05] INSIGHTS</a>
+                <a href="#contact" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors py-1 relative after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1px] after:bg-blue-600 after:scale-x-0 hover:after:scale-x-100 after:transition-transform duration-300">[06] INQUIRE</a>
+            </nav>
+
+            <!-- Quick Action & Theme Controls -->
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" class="p-2 border border-black/[0.08] dark:border-white/[0.08] rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors relative group" aria-label="Toggle Theme">
+                    <!-- Sun Icon -->
+                    <svg class="w-4 h-4 text-orange-500 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                    </svg>
+                    <!-- Moon Icon -->
+                    <svg class="w-4 h-4 text-neutral-800 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <a href="#contact" class="px-4 py-2 border border-black dark:border-white text-xs font-mono tracking-wider hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">HIRE ME</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE NAVIGATION (FLOATING GLASS BOTTOM BAR) -->
+    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[90%] max-w-sm bg-white/75 dark:bg-neutral-900/75 backdrop-blur-lg border border-black/[0.08] dark:border-white/[0.08] rounded-full p-2 flex justify-between items-center md:hidden shadow-lg">
+        <a href="#hero" class="mobile-nav-link text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 p-2 text-center flex flex-col items-center flex-1" data-section="hero">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            <span class="text-[8px] font-mono mt-0.5">Home</span>
+        </a>
+        <a href="#about" class="mobile-nav-link text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 p-2 text-center flex flex-col items-center flex-1" data-section="about">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            <span class="text-[8px] font-mono mt-0.5">About</span>
+        </a>
+        <a href="#projects" class="mobile-nav-link text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 p-2 text-center flex flex-col items-center flex-1" data-section="projects">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <span class="text-[8px] font-mono mt-0.5">Work</span>
+        </a>
+        <a href="#contact" class="mobile-nav-link text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 p-2 text-center flex flex-col items-center flex-1" data-section="contact">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            <span class="text-[8px] font-mono mt-0.5">Contact</span>
+        </a>
+        <button id="mobile-theme-toggle" class="p-2 rounded-full text-neutral-400 hover:text-blue-600 dark:hover:text-blue-400 flex flex-col items-center flex-1" aria-label="Toggle Mobile Theme">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            <span class="text-[8px] font-mono mt-0.5">Theme</span>
+        </button>
+    </div>
+
+    <!-- MAIN BODY CONTAINER -->
+    <main class="relative max-w-7xl mx-auto px-8 py-24 z-20">
+
+        <!-- 1. HERO SECTION -->
+        <section id="hero" class="min-h-[85vh] flex flex-col justify-center relative py-12 md:py-24 border-b border-black/[0.08] dark:border-white/[0.08] blueprint-plus top-left-plus top-right-plus">
+            <!-- Lat/Long Coordinate Grid Flag -->
+            <div class="absolute top-4 right-4 font-mono text-[9px] opacity-40 select-none text-right hidden sm:block leading-relaxed">
+                LOC: BANDUNG, JAWA BARAT<br>
+                COORDS: 6.9175° S, 107.6191° E<br>
+                MODEL: COMPILING_SYS_v1.0
+            </div>
+
+            <!-- Pre-Header Structural Identifier -->
+            <div class="mb-4 flex items-center space-x-2">
+                <span class="h-1.5 w-1.5 bg-blue-600 rounded-full animate-ping"></span>
+                <span class="font-mono text-xs tracking-widest text-blue-600 dark:text-blue-400 font-semibold">[00] STATUS: MENCARI TANTANGAN BARU (WEB & MOBILE)</span>
+            </div>
+
+            <!-- Name and Title (Swiss Grid Design with absolute geometric scale) -->
+            <div class="space-y-6 max-w-5xl">
+                <h2 class="text-xs font-mono tracking-wider opacity-60">SALUTATIONS. SAYA YAHYA DIAN PRASTYO.</h2>
+                <h1 class="text-4xl sm:text-6xl lg:text-8xl font-display font-extrabold tracking-tight leading-[0.9] text-brand-textLight dark:text-brand-textDark">
+                    WEB & MOBILE<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-400">DEVELOPER.</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl font-normal opacity-70 max-w-2xl leading-relaxed">
+                    Saya merancang aplikasi seluler berkinerja tinggi serta arsitektur web modern. Berkomitmen menghadirkan solusi digital yang kokoh, fungsional, dan berorientasi pada detail visual yang presisi.
+                </p>
+            </div>
+
+            <!-- Primary CTAs & Metrics -->
+            <div class="mt-12 flex flex-col sm:flex-row items-stretch sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 max-w-lg">
+                <a href="#projects" class="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-mono text-xs text-center tracking-widest hover-lift shadow-sm">
+                    LIHAT PORTFOLIO
+                </a>
+                <a href="#contact" class="px-8 py-4 border border-black dark:border-white text-xs font-mono text-center tracking-widest hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                    HUBUNGI SAYA
+                </a>
+            </div>
+
+            <!-- Detail Grid lines tracking Hero section bounds -->
+            <div class="mt-16 pt-8 border-t border-black/[0.08] dark:border-white/[0.08] grid grid-cols-2 md:grid-cols-4 gap-6 font-mono text-xs">
+                <div>
+                    <span class="block text-[10px] opacity-40">01 / CAPABILITIES</span>
+                    <span class="block mt-1 font-bold text-sm">Android, Flutter, React, Node</span>
+                </div>
+                <div>
+                    <span class="block text-[10px] opacity-40">02 / EXPERIENCES</span>
+                    <span class="block mt-1 font-bold text-sm">Bangkit, RevoU, VSGA Telkom</span>
+                </div>
+                <div>
+                    <span class="block text-[10px] opacity-40">03 / PRODUCTS BUILT</span>
+                    <span class="block mt-1 font-bold text-sm">Marketplace, Wisata, RestAPI</span>
+                </div>
+                <div>
+                    <span class="block text-[10px] opacity-40">04 / CURRENT FOCUS</span>
+                    <span class="block mt-1 font-bold text-sm">Cloud Computing & Scale</span>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 2. ABOUT ME -->
+        <section id="about" class="py-24 border-b border-black/[0.08] dark:border-white/[0.08] reveal blueprint-plus bottom-left-plus">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <!-- Left grid label (Swiss column system) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <span class="font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold">[01] BIOGRAPHY</span>
+                    <h3 class="text-3xl font-display font-extrabold tracking-tight">Visi & Filosofi Rekayasa Perangkat Lunak</h3>
+                    <div class="w-16 h-[2px] bg-blue-600"></div>
+                </div>
+
+                <!-- Main narrative text -->
+                <div class="lg:col-span-8 space-y-6 text-neutral-600 dark:text-neutral-300">
+                    <p class="text-lg leading-relaxed font-light">
+                        Berbasis di Bandung, saya merupakan seorang pengembang perangkat lunak yang berfokus pada ekosistem web dan seluler. Melalui pengalaman studi bersertifikat di <strong class="text-black dark:text-white font-semibold">Bangkit Academy</strong> dan <strong class="text-black dark:text-white font-semibold">RevoU Tech Academy</strong>, saya telah mengasah kemampuan teknis untuk menerjemahkan logika kompleks ke dalam aplikasi seluler dan sistem antarmuka web yang terintegrasi secara modular.
+                    </p>
+                    <p class="leading-relaxed font-light">
+                        Dalam membangun perangkat lunak, saya selalu memprioritaskan <strong class="text-black dark:text-white font-medium">konsistensi grid layout, efisiensi data persistence pada mobile storage, serta performa aplikasi yang responsif.</strong> Saya percaya bahwa setiap baris kode harus dirancang layaknya cetak biru arsitektur: terstruktur, aman, dan dapat diskalakan secara berkelanjutan.
+                    </p>
+                    
+                    <!-- Values checklist -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 font-mono text-xs">
+                        <div class="p-4 border border-black/[0.08] dark:border-white/[0.08] bg-neutral-50 dark:bg-brand-cardDark">
+                            <span class="text-blue-600 font-bold block mb-1">// PILLAR 01: MOBILE STABILITY</span>
+                            Manajemen state yang dinamis menggunakan Jetpack Compose, Flutter Bloc/Provider, serta optimasi lokasi (Location-Based Service, GPS).
+                        </div>
+                        <div class="p-4 border border-black/[0.08] dark:border-white/[0.08] bg-neutral-50 dark:bg-brand-cardDark">
+                            <span class="text-blue-600 font-bold block mb-1">// PILLAR 02: SYMMETRY & SCALABILITY</span>
+                            Prinsip pemograman SOLID, penulisan kode terstruktur mengikuti pedoman best practices, serta rancangan basis data relasional.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 3. SKILLS & TECH STACK -->
+        <section id="skills" class="py-24 border-b border-black/[0.08] dark:border-white/[0.08] reveal">
+            <div class="flex flex-col space-y-12">
+                <div class="flex justify-between items-end">
+                    <div>
+                        <span class="font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold">[02] CORE ENGINE</span>
+                        <h3 class="text-3xl font-display font-bold mt-2">Spesifikasi Teknologi & Keahlian</h3>
+                    </div>
+                    <span class="font-mono text-[9px] opacity-40 hidden md:block">VER: LATEST_STABLE_BUILD</span>
+                </div>
+
+                <!-- Structured Skill Matrix Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    
+                    <!-- Category: Mobile Developer -->
+                    <div class="p-6 border border-black/[0.08] dark:border-white/[0.08] relative hover-lift group">
+                        <span class="absolute top-2 right-3 font-mono text-[10px] opacity-20">02.1</span>
+                        <h4 class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400 tracking-wider uppercase mb-4">// MOBILE DEVELOPER</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Kotlin</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Java</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Dart</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Flutter</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Jetpack Compose</span>
+                        </div>
+                    </div>
+
+                    <!-- Category: Web Frontend -->
+                    <div class="p-6 border border-black/[0.08] dark:border-white/[0.08] relative hover-lift group">
+                        <span class="absolute top-2 right-3 font-mono text-[10px] opacity-20">02.2</span>
+                        <h4 class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400 tracking-wider uppercase mb-4">// WEB FRONTEND</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">JavaScript</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">React JS</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">HTML5 / CSS3</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Bootstrap</span>
+                        </div>
+                    </div>
+
+                    <!-- Category: Backend & Database -->
+                    <div class="p-6 border border-black/[0.08] dark:border-white/[0.08] relative hover-lift group">
+                        <span class="absolute top-2 right-3 font-mono text-[10px] opacity-20">02.3</span>
+                        <h4 class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400 tracking-wider uppercase mb-4">// BACKEND & STORAGE</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Node.js</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">REST API</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">MySQL</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Local Persistence</span>
+                        </div>
+                    </div>
+
+                    <!-- Category: Tools -->
+                    <div class="p-6 border border-black/[0.08] dark:border-white/[0.08] relative hover-lift group">
+                        <span class="absolute top-2 right-3 font-mono text-[10px] opacity-20">02.4</span>
+                        <h4 class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400 tracking-wider uppercase mb-4">// DEVELOPMENT TOOLS</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Git / GitHub</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Android Studio</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">VS Code</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Figma</span>
+                            <span class="px-2.5 py-1 text-xs bg-neutral-100 dark:bg-neutral-800 rounded font-mono">Postman</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 4. TIMELINE (EXPERIENCE & EDUCATION & ACHIEVEMENTS) -->
+        <section id="experience" class="py-24 border-b border-black/[0.08] dark:border-white/[0.08] reveal blueprint-plus top-right-plus">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                
+                <!-- Left section header -->
+                <div class="lg:col-span-4 space-y-4">
+                    <span class="font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold">[03] THE TIMELINE</span>
+                    <h3 class="text-3xl font-display font-extrabold tracking-tight">Riwayat Pengalaman & Rekam Akademis</h3>
+                    <p class="text-sm opacity-60 leading-relaxed font-light">
+                        Kompilasi studi independen terakreditasi, riwayat pendidikan formal vokasional dan sarjana, serta sertifikasi kompetensi industri.
+                    </p>
+                </div>
+
+                <!-- Right vertical chronological timeline -->
+                <div class="lg:col-span-8 relative pl-6 border-l border-black/[0.08] dark:border-white/[0.08] space-y-12">
+                    
+                    <!-- Timeline Node 1 -->
+                    <div class="relative">
+                        <!-- Node indicator -->
+                        <span class="absolute -left-[30px] top-1.5 w-4 h-4 bg-white dark:bg-brand-bgDark border-2 border-blue-600 rounded-full flex items-center justify-center">
+                            <span class="w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
+                        </span>
+                        
+                        <div class="flex flex-col sm:flex-row sm:justify-between items-start gap-1">
+                            <span class="font-mono text-xs px-2.5 py-0.5 border border-blue-600/20 text-blue-600 dark:text-blue-400 bg-blue-600/5">FEB 2024 — JUN 2024</span>
+                            <span class="font-mono text-xs opacity-50">KOTA JAKARTA SELATAN (REMOTE)</span>
+                        </div>
+                        <h4 class="text-xl font-bold mt-2">Studi Independen: Software Development & Data Analytics with AI</h4>
+                        <p class="text-sm font-semibold opacity-80 text-blue-600 dark:text-blue-400">RevoU Tech Academy</p>
+                        <p class="text-sm font-light mt-2 opacity-75">
+                            Mempelajari fundamental pengembangan web, front-end development menggunakan perangkat AI bantu, pengolahan serta komunikasi visual data analytics, serta pengembangan karier tech profesional terstruktur.
+                        </p>
+                    </div>
+
+                    <!-- Timeline Node 2 -->
+                    <div class="relative">
+                        <!-- Node indicator -->
+                        <span class="absolute -left-[30px] top-1.5 w-4 h-4 bg-white dark:bg-brand-bgDark border-2 border-blue-600 rounded-full flex items-center justify-center">
+                            <span class="w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
+                        </span>
+                        
+                        <div class="flex flex-col sm:flex-row sm:justify-between items-start gap-1">
+                            <span class="font-mono text-xs px-2.5 py-0.5 border border-neutral-300 dark:border-neutral-700 text-neutral-500">AGT 2023 — DES 2023</span>
+                            <span class="font-mono text-xs opacity-50">BANDUNG, JAWA BARAT</span>
+                        </div>
+                        <h4 class="text-xl font-bold mt-2">Studi Independen: Android Developer (Bangkit Academy)</h4>
+                        <p class="text-sm font-semibold opacity-80 text-blue-600 dark:text-blue-400">Bangkit Academy 2023</p>
+                        <p class="text-sm font-light mt-2 opacity-75">
+                            Kurikulum tersertifikasi mendalam yang mencakup dasar pemrograman Kotlin, arsitektur aplikasi Android fundamental, intermediate Android development, Jetpack Compose UI, serta penerapan prinsip pemrograman SOLID.
+                        </p>
+                    </div>
+
+                    <!-- Timeline Node 3 -->
+                    <div class="relative">
+                        <!-- Node indicator -->
+                        <span class="absolute -left-[30px] top-1.5 w-4 h-4 bg-white dark:bg-brand-bgDark border-2 border-blue-600 rounded-full flex items-center justify-center">
+                            <span class="w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
+                        </span>
+                        
+                        <div class="flex flex-col sm:flex-row sm:justify-between items-start gap-1">
+                            <span class="font-mono text-xs px-2.5 py-0.5 border border-neutral-300 dark:border-neutral-700 text-neutral-500">JUL 2022 — AGT 2022</span>
+                            <span class="font-mono text-xs opacity-50">UNIVERSITAS TELKOM (BANDUNG)</span>
+                        </div>
+                        <h4 class="text-xl font-bold mt-2">Junior Mobile Developer (VSGA)</h4>
+                        <p class="text-sm font-semibold opacity-80 text-blue-600 dark:text-blue-400">Vocational School Graduate Academy</p>
+                        <p class="text-sm font-light mt-2 opacity-75">
+                            Pelatihan intensif berorientasi kerja yang mencakup perancangan database mobile, persistence data, integrasi location-based service (LBS/GPS), sensor perangkat mobile, serta aspek mobile security fundamental.
+                        </p>
+                    </div>
+
+                    <!-- Education Sub-Section -->
+                    <div class="border-t border-black/[0.08] dark:border-white/[0.08] pt-8 space-y-6">
+                        <h4 class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">// PENDIDIKAN FORMAL</h4>
+                        
+                        <!-- Universitas -->
+                        <div class="relative pl-6 border-l border-blue-600/30">
+                            <div class="flex justify-between items-start">
+                                <span class="font-mono text-xs text-blue-600 dark:text-blue-400">OKT 2021 — SEKARANG</span>
+                                <span class="font-mono text-xs opacity-50">BANDUNG</span>
+                            </div>
+                            <h5 class="text-base font-bold mt-1">Sarjana (S1) Teknik Informatika</h5>
+                            <p class="text-xs opacity-60">Universitas Teknologi Bandung · IPK 3.68 / 4.00</p>
+                        </div>
+
+                        <!-- SMK -->
+                        <div class="relative pl-6 border-l border-neutral-300 dark:border-neutral-700 mt-4">
+                            <div class="flex justify-between items-start">
+                                <span class="font-mono text-xs">AGT 2017 — AGT 2020</span>
+                                <span class="font-mono text-xs opacity-50">BANDUNG</span>
+                            </div>
+                            <h5 class="text-base font-bold mt-1">SMK Teknik Komputer Jaringan</h5>
+                            <p class="text-xs opacity-60">SMKS Medikacom · Nilai UN 86.63 / 100</p>
+                        </div>
+                    </div>
+
+                    <!-- Achievements Sub-Section -->
+                    <div class="border-t border-black/[0.08] dark:border-white/[0.08] pt-8 space-y-6">
+                        <h4 class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">// PELATIHAN & KOMPETENSI RELEVAN</h4>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 border border-black/[0.08] dark:border-white/[0.08] bg-neutral-50 dark:bg-brand-cardDark">
+                                <span class="font-mono text-[10px] text-blue-600">SEP 2020 — OKT 2020 // WEB</span>
+                                <h6 class="font-bold text-sm mt-1">Web Developer Pelatihan Kerja (VSGA)</h6>
+                                <p class="text-xs opacity-70 mt-1">Universitas Telkom: Implementasi rancangan antarmuka, optimasi running eksekusi source code, penulisan kode terstruktur mengikuti best practices.</p>
+                            </div>
+                            <div class="p-4 border border-black/[0.08] dark:border-white/[0.08] bg-neutral-50 dark:bg-brand-cardDark">
+                                <span class="font-mono text-[10px] text-blue-600">2022 // SERTIFIKASI RESMI</span>
+                                <h6 class="font-bold text-sm mt-1">Pemrogram Mobil Pratama (Junior Mobile Programmer)</h6>
+                                <p class="text-xs opacity-70 mt-1">Lulus uji kompetensi sertifikasi dari Badan Nasional Sertifikasi Profesi (BNSP) Republik Indonesia.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 5. PORTFOLIO / FEATURED PROJECTS (Exactly 3) -->
+        <section id="projects" class="py-24 border-b border-black/[0.08] dark:border-white/[0.08] reveal">
+            <div class="flex flex-col space-y-12">
+                <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-4">
+                    <div>
+                        <span class="font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold">[04] ARCHITECTURAL SHOWCASE</span>
+                        <h3 class="text-3xl font-display font-bold mt-2">Proyek Pilihan Terstruktur</h3>
+                    </div>
+                    <p class="text-sm opacity-60 max-w-md font-light leading-relaxed">
+                        Katalog representatif yang menampilkan rekayasa aplikasi mobile (Android/Flutter) dan integrasi web backend-frontend. Pilih salah satu untuk melihat rincian modularnya.
+                    </p>
+                </div>
+
+                <!-- Projects Structural Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    
+                    <!-- PROJECT CARD 1 -->
+                    <div onclick="openProjectModal(0)" class="border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-brand-cardDark overflow-hidden group cursor-pointer hover-lift relative blueprint-plus top-left-plus bottom-right-plus">
+                        <!-- Project Header Coordinates -->
+                        <div class="p-3 border-b border-black/[0.08] dark:border-white/[0.08] font-mono text-[9px] flex justify-between items-center opacity-60">
+                            <span>GRID_REF: //P01</span>
+                            <span>SYS_ENG: ONLINE</span>
+                        </div>
+                        
+                        <!-- Mini SVG Graphic Mockup for Project -->
+                        <div class="h-48 bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center relative overflow-hidden group-hover:scale-[1.01] transition-transform duration-500">
+                            <div class="absolute inset-4 border border-dashed border-blue-600/20 flex flex-col justify-between p-4">
+                                <span class="font-mono text-[9px] text-blue-600/40">// MARKETPLACE NATIVE APP</span>
+                                <svg class="w-16 h-16 self-center text-blue-600 opacity-60" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24">
+                                    <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                                </svg>
+                                <span class="font-mono text-[8px] text-right text-blue-600/40">AUTH & CHAT INTEGRATION</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Body Details -->
+                        <div class="p-6 space-y-4">
+                            <span class="font-mono text-[10px] text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider">ANDROID NATIVE SYSTEM</span>
+                            <h4 class="text-xl font-bold tracking-tight">Marketplace Application</h4>
+                            <p class="text-sm opacity-70 font-light line-clamp-2">
+                                Aplikasi marketplace native Android yang didukung otentikasi aman, fitur rekomendasi lokasi produk, katalog produk, serta integrasi chat WhatsApp seller-buyer.
+                            </p>
+                            <!-- Tech Pills -->
+                            <div class="flex flex-wrap gap-1.5 pt-2">
+                                <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono rounded">Kotlin</span>
+                                <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono rounded">Android SDK</span>
+                                <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono rounded">MySQL</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PROJECT CARD 2 -->
+                    <div onclick="openProjectModal(1)" class="border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-brand-cardDark overflow-hidden group cursor-pointer hover-lift relative blueprint-plus top-right-plus">
+                        <!-- Project Header Coordinates -->
+                        <div class="p-3 border-b border-black/[0.08] dark:border-white/[0.08] font-mono text-[9px] flex justify-between items-center opacity-60">
+                            <span>GRID_REF: //P02</span>
+                            <span>SYS_ENG: ONLINE</span>
+                        </div>
+                        
+                        <!-- Mini SVG Graphic Mockup for Project -->
+                        <div class="h-48 bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center relative overflow-hidden group-hover:scale-[1.01] transition-transform duration-500">
+                            <div class="absolute inset-4 border border-dashed border-blue-600/20 flex flex-col justify-between p-4">
+                                <span class="font-mono text-[9px] text-blue-600/40">// NUSANTARA TRAVEL APP</span>
+                                <svg class="w-16 h-16 self-center text-blue-600 opacity-60" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24">
+                                    <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                <span class="font-mono text-[8px] text-right text-blue-600/40">FLUTTER MULTIPLATE</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Body Details -->
+                        <div class="p-6 space-y-4">
+                            <span class="font-mono text-[10px] text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider">CROSS-PLATFORM ENGINEERING</span>
+                            <h4 class="text-xl font-bold tracking-tight">Nusantara Tourism App</h4>
+                            <p class="text-sm opacity-70 font-light line-clamp-2">
+                                Aplikasi pencarian destinasi wisata interaktif berbasis Flutter yang responsif diakses melalui mobile smartphone maupun peramban web browser.
+                            </p>
+                            <!-- Tech Pills -->
+                            <div class="flex flex-wrap gap-1.5 pt-2">
+                                <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono rounded">Flutter</span>
+                                <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono rounded">Dart</span>
+                                <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono rounded">StatefulWidget</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PROJECT CARD 3 -->
+                    <div onclick="openProjectModal(2)" class="border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-brand-cardDark overflow-hidden group cursor-pointer hover-lift relative blueprint-plus bottom-left-plus">
+                        <!-- Project Header Coordinates -->
+                        <div class="p-3 border-b border-black/[0.08] dark:border-white/[0.08] font-mono text-[9px] flex justify-between items-center opacity-60">
+                            <span>GRID_REF: //P03</span>
+                            <span>SYS_ENG: ONLINE</span>
+                        </div>
+                        
+                        <!-- Mini SVG Graphic Mockup for Project -->
+                        <div class="h-48 bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center relative overflow-hidden group-hover:scale-[1.01] transition-transform duration-500">
+                            <div class="absolute inset-4 border border-dashed border-blue-600/20 flex flex-col justify-between p-4">
+                                <span class="font-mono text-[9px] text-blue-600/40">// BOOKSHELF BACKEND API</span>
+                                <svg class="w-16 h-16 self-center text-blue-600 opacity-60" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24">
+                                    <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                </svg>
+                                <span class="font-mono text-[8px] text-right text-blue-600/40">RESTFUL SERVICE</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Body Details -->
+                        <div class="p-6 space-y-4">
+                            <span class="font-mono text-[10px] text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider">BACKEND RECONCILIATION</span>
+                            <h4 class="text-xl font-bold tracking-tight">Bookshelf RESTful API</h4>
+                            <p class="text-sm opacity-70 font-light line-clamp-2">
+                                Implementasi API penyimpanan koleksi buku interaktif yang mendukung manipulasi penyimpanan data (create, read, update, delete) secara asinkronus dan aman.
+                            </p>
+                            <!-- Tech Pills -->
+                            <div class="flex flex-wrap gap-1.5 pt-2">
+                                <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono rounded">JavaScript</span>
+                                <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono rounded">Node.js</span>
+                                <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 text-[10px] font-mono rounded">REST API</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 6. CERTIFICATIONS -->
+        <section id="certifications" class="py-24 border-b border-black/[0.08] dark:border-white/[0.08] reveal">
+            <div class="flex flex-col space-y-12">
+                <div>
+                    <span class="font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold">[05] VALIDATION MATRIX</span>
+                    <h3 class="text-3xl font-display font-bold mt-2">Sertifikasi & Kredensial Resmi</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Cert 1 -->
+                    <div onclick="openCertModal('Pemrogram Mobil Pratama (Junior Mobile Programmer)', 'Badan Nasional Sertifikasi Profesi (BNSP)', '2022', 'Sertifikasi kompetensi resmi berstandar nasional Indonesia (BNSP) untuk merancang, menguji, dan menerapkan antarmuka serta arsitektur fungsional mobile computing secara profesional.')" class="p-6 border border-black/[0.08] dark:border-white/[0.08] cursor-pointer hover:bg-neutral-50 dark:hover:bg-brand-cardDark hover-lift transition-all">
+                        <span class="font-mono text-[10px] text-blue-600 dark:text-blue-400">// REF_ID: TIK.317.04690</span>
+                        <h4 class="text-base font-bold mt-2">Pemrogram Mobil Pratama</h4>
+                        <p class="text-xs text-neutral-500 mt-1">BNSP Indonesia · Terbit 2022</p>
+                    </div>
+
+                    <!-- Cert 2 -->
+                    <div onclick="openCertModal('Belajar Membuat Aplikasi Android & Flutter Intermediate', 'Dicoding Indonesia', '2023', 'Validasi kompetensi pengembangan mobile meliputi arsitektur clean architecture, custom view, local database persistence, background processing, state management, dan optimasi load rendering.')" class="p-6 border border-black/[0.08] dark:border-white/[0.08] cursor-pointer hover:bg-neutral-50 dark:hover:bg-brand-cardDark hover-lift transition-all">
+                        <span class="font-mono text-[10px] text-blue-600 dark:text-blue-400">// REF_ID: DIC-98XW22Y</span>
+                        <h4 class="text-base font-bold mt-2">Android & Flutter Intermediate</h4>
+                        <p class="text-xs text-neutral-500 mt-1">Dicoding Academy · Terbit 2023</p>
+                    </div>
+
+                    <!-- Cert 3 -->
+                    <div onclick="openCertModal('Fundamental Front-End Web Dev with React', 'Dicoding Indonesia', '2024', 'Sertifikasi pemrograman web mencakup arsitektur modern Javascript ES6, pembuatan custom elements, manajemen state menggunakan React, dan integrasi API asinkronus.')" class="p-6 border border-black/[0.08] dark:border-white/[0.08] cursor-pointer hover:bg-neutral-50 dark:hover:bg-brand-cardDark hover-lift transition-all">
+                        <span class="font-mono text-[10px] text-blue-600 dark:text-blue-400">// REF_ID: DIC-JLX125M</span>
+                        <h4 class="text-base font-bold mt-2">Front-End & React Fundamental</h4>
+                        <p class="text-xs text-neutral-500 mt-1">Dicoding Academy · Terbit 2024</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 7. TESTIMONIALS -->
+        <section class="py-24 border-b border-black/[0.08] dark:border-white/[0.08] reveal">
+            <div class="flex flex-col space-y-12">
+                <div>
+                    <span class="font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold">[06] ENDORSEMENTS</span>
+                    <h3 class="text-3xl font-display font-bold mt-2">Rekomendasi & Testimoni Rekan Kerja</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Client -->
+                    <div class="p-6 border border-black/[0.08] dark:border-white/[0.08] bg-neutral-50/50 dark:bg-brand-cardDark/50 space-y-4">
+                        <span class="font-mono text-[10px] text-blue-600">// REKAN STKIP</span>
+                        <p class="text-sm font-light italic opacity-80 leading-relaxed">
+                            "Yahya memiliki integritas tinggi saat merancang struktur navigasi dan koordinasi sistem GPS pada pengerjaan mobile interface di Universitas Telkom. Logika pemecahan masalahnya sangat runut."
+                        </p>
+                        <div>
+                            <span class="block font-bold text-sm">Pratama Putra</span>
+                            <span class="block text-xs opacity-50 font-mono">VSGA Alumni, Telkom University</span>
+                        </div>
+                    </div>
+
+                    <!-- Mentor -->
+                    <div class="p-6 border border-black/[0.08] dark:border-white/[0.08] bg-neutral-50/50 dark:bg-brand-cardDark/50 space-y-4">
+                        <span class="font-mono text-[10px] text-blue-600">// FACILITATOR</span>
+                        <p class="text-sm font-light italic opacity-80 leading-relaxed">
+                            "Selama pengerjaan proyek berbasis mobile di Bangkit Academy, Yahya menunjukkan perhatian luar biasa pada kebersihan basis kode program dan implementasi design pattern terstruktur."
+                        </p>
+                        <div>
+                            <span class="block font-bold text-sm">Rian Gunawan</span>
+                            <span class="block text-xs opacity-50 font-mono">Mobile Tech Lead / Fasilitator</span>
+                        </div>
+                    </div>
+
+                    <!-- Peer -->
+                    <div class="p-6 border border-black/[0.08] dark:border-white/[0.08] bg-neutral-50/50 dark:bg-brand-cardDark/50 space-y-4">
+                        <span class="font-mono text-[10px] text-blue-600">// PEER</span>
+                        <p class="text-sm font-light italic opacity-80 leading-relaxed">
+                            "Kemampuan Yahya mengolah antarmuka web yang fleksibel serta ketertarikannya dalam integrasi solusi cloud computing menjadikannya kolaborator yang andal dalam proyek rekayasa perangkat lunak apa pun."
+                        </p>
+                        <div>
+                            <span class="block font-bold text-sm">Fanny Andriana</span>
+                            <span class="block text-xs opacity-50 font-mono">Informatics Peer, UTB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 8. BLOG / ARTICLES SECTION -->
+        <section id="blog" class="py-24 border-b border-black/[0.08] dark:border-white/[0.08] reveal">
+            <div class="flex flex-col space-y-12">
+                <div class="flex justify-between items-end">
+                    <div>
+                        <span class="font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold">[07] WRITING & INSIGHTS</span>
+                        <h3 class="text-3xl font-display font-bold mt-2">Publikasi & Catatan Teknis</h3>
+                    </div>
+                    
+                    <!-- Dynamic Toggle: Demonstrating Empty State and Full State support -->
+                    <button id="toggle-blog-state" class="px-3 py-1 border border-black/[0.08] dark:border-white/[0.08] text-[10px] font-mono rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                        TOGGLE EMPTY STATE
+                    </button>
+                </div>
+
+                <!-- STATE A: Blog Articles available -->
+                <div id="blog-state-active" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Article 1 -->
+                    <div class="p-6 border border-black/[0.08] dark:border-white/[0.08] hover:border-blue-600 dark:hover:border-blue-400 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center text-[10px] font-mono text-neutral-400">
+                                <span>PUBLISHED IN: DEV.TO</span>
+                                <span>FEB 2026</span>
+                            </div>
+                            <h4 class="text-xl font-bold tracking-tight mt-3 mb-2 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer">
+                                Optimalisasi Local Storage & Data Persistence pada Arsitektur Mobile Terdistribusi
+                            </h4>
+                            <p class="text-sm font-light opacity-75 line-clamp-3">
+                                Eksplorasi praktis mengenai pengolahan basis data SQLite, IndexedDB, dan room-persistence pada smartphone Android dengan menjaga latensi sinkronisasi server yang minim.
+                            </p>
+                        </div>
+                        <a href="javascript:void(0)" class="text-xs font-mono text-blue-600 dark:text-blue-400 mt-6 block tracking-widest hover:underline">BACA ARTIKEL →</a>
+                    </div>
+
+                    <!-- Article 2 -->
+                    <div class="p-6 border border-black/[0.08] dark:border-white/[0.08] hover:border-blue-600 dark:hover:border-blue-400 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center text-[10px] font-mono text-neutral-400">
+                                <span>PUBLISHED IN: MEDIUM</span>
+                                <span>JAN 2026</span>
+                            </div>
+                            <h4 class="text-xl font-bold tracking-tight mt-3 mb-2 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer">
+                                Mengapa SOLID Programming Principles Menjadi Kunci Keberhasilan Aplikasi Skala Besar?
+                            </h4>
+                            <p class="text-sm font-light opacity-75 line-clamp-3">
+                                Pembahasan mendalam mengenai penerapan prinsip ketergantungan modular, pemisahan antarmuka (Interface Segregation), dan pengenalan konsep clean architecting pada Android development.
+                            </p>
+                        </div>
+                        <a href="javascript:void(0)" class="text-xs font-mono text-blue-600 dark:text-blue-400 mt-6 block tracking-widest hover:underline">BACA ARTIKEL →</a>
+                    </div>
+                </div>
+
+                <!-- STATE B: Empty State (Initially Hidden) -->
+                <div id="blog-state-empty" class="hidden py-16 border border-dashed border-black/[0.12] dark:border-white/[0.12] flex flex-col items-center justify-center text-center space-y-4">
+                    <svg class="w-12 h-12 text-neutral-300 dark:text-neutral-700" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path>
+                    </svg>
+                    <div>
+                        <h4 class="font-bold text-base">Insights Cache Empty</h4>
+                        <p class="text-xs opacity-60 max-w-xs mt-1">
+                            Artikel teknis baru sedang berada dalam tahap penulisan. Silakan kembali lagi nanti untuk melihat publikasi terbaru.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- 9. CONTACT SECTION -->
+        <section id="contact" class="py-24 border-b border-black/[0.08] dark:border-white/[0.08] reveal blueprint-plus top-left-plus bottom-right-plus">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                
+                <!-- Left Details -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div>
+                        <span class="font-mono text-xs text-blue-600 dark:text-blue-400 font-semibold">[08] INQUIRIES & DISPATCH</span>
+                        <h3 class="text-3xl font-display font-bold mt-2">Hubungkan Kolaborasi Hebat Kita</h3>
+                    </div>
+                    <p class="text-sm opacity-70 leading-relaxed font-light">
+                        Saya terbuka untuk posisi karir profesional junior/associate, kemitraan proyek lepasan (freelance), maupun diskusi teknologi berkelanjutan.
+                    </p>
+                    
+                    <div class="space-y-4 font-mono text-xs">
+                        <div class="flex items-center space-x-3 p-3 border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-brand-cardDark">
+                            <span class="text-blue-600">// EMAIL:</span>
+                            <a href="mailto:yahyadianp@gmail.com" class="hover:underline text-black dark:text-white">yahyadianp@gmail.com</a>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-brand-cardDark">
+                            <span class="text-blue-600">// LOKASI:</span>
+                            <span class="text-black dark:text-white">Bandung, Jawa Barat · Terbuka Remote/Onsite</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Contact Form -->
+                <div class="lg:col-span-7">
+                    <form id="portfolio-contact-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <label for="form-name" class="font-mono text-[10px] opacity-60">SENDER NAME *</label>
+                                <input type="text" id="form-name" required class="w-full bg-neutral-50 dark:bg-brand-cardDark border border-black/10 dark:border-white/10 px-4 py-3 text-sm focus:outline-none focus:border-blue-600 transition-colors" placeholder="e.g. Hendra Santoso">
+                            </div>
+                            <div class="space-y-1.5">
+                                <label for="form-email" class="font-mono text-[10px] opacity-60">EMAIL ADDRESS *</label>
+                                <input type="email" id="form-email" required class="w-full bg-neutral-50 dark:bg-brand-cardDark border border-black/10 dark:border-white/10 px-4 py-3 text-sm focus:outline-none focus:border-blue-600 transition-colors" placeholder="e.g. client@ecosantara.com">
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="form-subject" class="font-mono text-[10px] opacity-60">CLASSIFICATION *</label>
+                            <select id="form-subject" required class="w-full bg-neutral-50 dark:bg-brand-cardDark border border-black/10 dark:border-white/10 px-4 py-3 text-sm focus:outline-none focus:border-blue-600 transition-colors">
+                                <option value="job">Corporate Career / Recruiters / Lowongan Pekerjaan</option>
+                                <option value="freelance">Freelance Project / Commission Proposal</option>
+                                <option value="general">Technical Consulting / Mentorship</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="form-message" class="font-mono text-[10px] opacity-60">MEMORANDUM MESSAGE *</label>
+                            <textarea id="form-message" rows="5" required class="w-full bg-neutral-50 dark:bg-brand-cardDark border border-black/10 dark:border-white/10 px-4 py-3 text-sm focus:outline-none focus:border-blue-600 transition-colors" placeholder="Sampaikan kebutuhan rekayasa sistem Anda, durasi proyek, atau deskripsi pekerjaan secara detail..."></textarea>
+                        </div>
+
+                        <!-- Status Alert Frame (No native alerts) -->
+                        <div id="form-status" class="hidden p-4 text-xs font-mono border"></div>
+
+                        <button type="submit" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-mono text-xs tracking-widest transition-colors hover-lift">
+                            KIRIM MEMORANDUM
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- 10. FOOTER -->
+        <footer class="py-12 flex flex-col md:flex-row md:justify-between md:items-center gap-6 font-mono text-xs">
+            <div>
+                <span class="block text-sm font-bold tracking-tight text-neutral-800 dark:text-neutral-200">YAHYA DIAN PRASTYO</span>
+                <span class="block text-[10px] opacity-50 mt-1">ENGINEERED IN BANDUNG, ID WITH PURE VANILLA LOGIC</span>
+            </div>
+
+            <!-- Social Links -->
+            <div class="flex items-center space-x-6">
+                <a href="https://github.com/yahyadian" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 dark:hover:text-blue-400">GITHUB</a>
+                <a href="https://www.linkedin.com/in/yahyadianprastyo" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 dark:hover:text-blue-400">LINKEDIN</a>
+                <a href="#hero" class="p-2 border border-black/10 dark:border-white/10 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" title="Back to Top">
+                    ▲ TOP
+                </a>
+            </div>
+        </footer>
+
+    </main>
+
+
+    <!-- PROJECT DETAILS MODAL OVERLAY -->
+    <div id="project-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-md hidden justify-center items-center p-4">
+        <!-- Inside modal frame -->
+        <div class="bg-white dark:bg-brand-bgDark border border-black/15 dark:border-white/15 max-w-4xl w-full max-h-[90vh] overflow-y-auto relative p-8 md:p-12 blueprint-grid" onclick="event.stopPropagation()">
+            <!-- Close Trigger -->
+            <button onclick="closeProjectModal()" class="absolute top-6 right-6 font-mono text-xs p-2 border border-black/10 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                [ESC_CLOSE]
+            </button>
+
+            <!-- Dynamic Project Content Area -->
+            <div id="modal-content" class="space-y-8">
+                <!-- Data loaded dynamically through JS -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- CERTIFICATION PREVIEW MODAL -->
+    <div id="cert-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-md hidden justify-center items-center p-4">
+        <div class="bg-white dark:bg-brand-bgDark border border-black/15 dark:border-white/15 max-w-md w-full relative p-8 space-y-6" onclick="event.stopPropagation()">
+            <button onclick="closeCertModal()" class="absolute top-4 right-4 font-mono text-xs opacity-60 hover:opacity-100">✕ CLOSE</button>
+            
+            <div class="space-y-2 border-b border-black/10 dark:border-white/10 pb-4">
+                <span class="font-mono text-[9px] text-blue-600 tracking-wider">// VALID CERTIFICATE SPECIFICATION</span>
+                <h4 id="cert-title" class="text-xl font-bold"></h4>
+                <p id="cert-issuer" class="text-xs text-neutral-500"></p>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="p-4 bg-neutral-50 dark:bg-neutral-900 border border-black/5 dark:border-white/5 font-mono text-xs leading-relaxed text-neutral-600 dark:text-neutral-300" id="cert-desc">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <button onclick="closeCertModal()" class="w-full py-2.5 border border-black dark:border-white text-xs font-mono tracking-widest hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors">
+                DISMISS RECORD
+            </button>
+        </div>
+    </div>
+
+
+    <!-- TECHNICAL APPLICATION LOGIC -->
+    <script>
+        // Project Database (3 Rich Entries from Yahya's CV)
+        const projectsData = [
+            {
+                title: "Aplikasi Marketplace Android",
+                tagline: "Native Mobile Shopping & Communications Platform",
+                overview: "Aplikasi native marketplace yang dirancang khusus untuk memfasilitasi proses perdagangan dengan integrasi langsung sistem perpesanan WhatsApp. Menyediakan fitur otentikasi aman bagi user dan dashboard inventory bagi merchant.",
+                problem: "Kurangnya interaksi langsung antara penjual lokal dan pembeli sering kali menurunkan tingkat keberhasilan transaksi pada aplikasi dagang standar, serta minimnya kustomisasi berdasarkan wilayah terdekat.",
+                solution: "Mengintegrasikan router chat kustom ke API WhatsApp serta membangun fungsi pencarian produk terdekat berbasiskan data koordinat wilayah secara real-time.",
+                features: [
+                    "Sistem otentikasi akun pengguna dan manajemen enkripsi password",
+                    "Pencarian produk dinamis berdasarkan koordinat lokasi",
+                    "Modul CRUD lengkap bagi akun berstatus penjual / merchant",
+                    "Rantai navigasi katalog barang, detail item, dan halaman profil"
+                ],
+                challenges: "Membangun persistence penyimpanan data offline yang aman dan asinkronus tanpa mengorbankan performa memori RAM perangkat seluler.",
+                lessons: "Memanfaatkan prinsip arsitektur modular SOLID dan separation of concerns pada siklus visual interface UI Android.",
+                github: "https://github.com/yahyadian",
+                demo: "https://github.com/yahyadian",
+                architecture: `
+                    <div class="p-6 border border-dashed border-blue-600/30 bg-blue-600/5 rounded font-mono text-xs space-y-2">
+                        <span class="text-blue-600 font-bold block mb-2">// TECHNICAL ARCHITECTURE SYSTEM</span>
+                        <div class="flex flex-col space-y-1">
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>Frontend Framework:</span><span class="text-neutral-500">Android SDK (Kotlin/Java)</span></div>
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>Design Principles:</span><span class="text-neutral-500">SOLID & Clean Architecture</span></div>
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>Relational Database:</span><span class="text-neutral-500">MySQL Database Server</span></div>
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>External Linkage:</span><span class="text-neutral-500">WhatsApp API Integration</span></div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Aplikasi Tempat Wisata",
+                tagline: "Cross-Platform Nusantara Tourism Hub",
+                overview: "Aplikasi panduan wisata nusantara interaktif yang responsif diakses melalui berbagai layar perangkat, menyajikan informasi komprehensif destinasi liburan secara cepat dan hemat kuota data.",
+                problem: "Sebagian besar platform pariwisata memiliki visual berat yang gagal dimuat dengan benar di browser mobile dengan koneksi sinyal tidak merata.",
+                solution: "Merancang aplikasi multiplatform dengan Flutter menggunakan widget kustom (Stateless & Stateful) yang secara dinamis menyesuaikan tata letak grid sesuai ukuran viewport layar.",
+                features: [
+                    "Implementasi widget stateless & stateful dinamis yang hemat memori",
+                    "Responsivitas antarmuka optimal pada mobile browser dan dekstop browser",
+                    "Sistem penanganan rute navigasi antar halaman yang ringkas",
+                    "Mode offline cache untuk penyimpanan sementara detail pariwisata"
+                ],
+                challenges: "Menghadirkan performa render visual yang halus dan asinkronus pada perangkat mobile berspesifikasi rendah.",
+                lessons: "Memanfaatkan optimasi state management Flutter guna menghindari re-render elemen antarmuka yang tidak diperlukan.",
+                github: "https://github.com/yahyadian",
+                demo: "https://github.com/yahyadian",
+                architecture: `
+                    <div class="p-6 border border-dashed border-blue-600/30 bg-blue-600/5 rounded font-mono text-xs space-y-2">
+                        <span class="text-blue-600 font-bold block mb-2">// TECHNICAL ARCHITECTURE SYSTEM</span>
+                        <div class="flex flex-col space-y-1">
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>Core System:</span><span class="text-neutral-500">Flutter Framework</span></div>
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>Programming Language:</span><span class="text-neutral-500">Dart Lang</span></div>
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>UI Components:</span><span class="text-neutral-500">Custom Responsive Row/Column</span></div>
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>Platform Targets:</span><span class="text-neutral-500">Android, iOS, Web Browser</span></div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "RESTful Bookshelf API",
+                tagline: "Asynchronous Node.js Books Storage Engine",
+                overview: "Arsitektur backend API yang mengelola proses pendataan buku (Bookshelf) dengan implementasi standar RESTful. Memungkinkan sistem frontend melakukan manipulasi data buku dengan cepat dan konsisten.",
+                problem: "Penyimpanan data buku yang tidak konsisten dan pengolahan request body mentah sering kali menyebabkan kerusakan integritas database backend.",
+                solution: "Membangun runtime backend dengan Node.js yang memvalidasi setiap payload JSON masuk sebelum memproses manipulasi data buku ke penyimpanan.",
+                features: [
+                    "Manipulasi data buku penuh (create, read, update, delete)",
+                    "Validasi otomatis properti data buku (misal: readPage > pageCount)",
+                    "Query pencarian dinamis (berdasarkan status membaca atau nama)",
+                    "Struktur respons JSON yang seragam dan mudah dikonsumsi frontend"
+                ],
+                challenges: "Mengatur respon asinkronus yang andal dan aman di bawah load traffic simulasi pengujian otomatis.",
+                lessons: "Memahami pentingnya penulisan parameter asinkronus non-blocking I/O dan routing modular pada Node.js.",
+                github: "https://github.com/yahyadian",
+                demo: "https://github.com/yahyadian",
+                architecture: `
+                    <div class="p-6 border border-dashed border-blue-600/30 bg-blue-600/5 rounded font-mono text-xs space-y-2">
+                        <span class="text-blue-600 font-bold block mb-2">// TECHNICAL ARCHITECTURE SYSTEM</span>
+                        <div class="flex flex-col space-y-1">
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>Runtime Engine:</span><span class="text-neutral-500">Node.js Environment</span></div>
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>API Protocol:</span><span class="text-neutral-500">RESTful JSON Specification</span></div>
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>Data Transport:</span><span class="text-neutral-500">Asynchronous I/O Channels</span></div>
+                            <div class="flex justify-between border-b border-blue-600/10 py-1"><span>Testing Tool:</span><span class="text-neutral-500">Postman Automated Assertions</span></div>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        // 1. LOADING SCREEN MANAGER
+        window.addEventListener('DOMContentLoaded', () => {
+            const loadingScreen = document.getElementById('loading-screen');
+            const percentLabel = document.getElementById('load-percentage');
+            const progBar = document.getElementById('loading-progress');
+            const loadingTitle = document.getElementById('loading-title');
+            
+            setTimeout(() => {
+                loadingTitle.style.transform = 'translateY(0)';
+            }, 150);
+
+            let currentPercent = 0;
+            const progressInterval = setInterval(() => {
+                currentPercent += Math.floor(Math.random() * 15) + 5;
+                if (currentPercent >= 100) {
+                    currentPercent = 100;
+                    clearInterval(progressInterval);
+                    
+                    // Exit Animation
+                    setTimeout(() => {
+                        loadingScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            loadingScreen.style.display = 'none';
+                        }, 1000);
+                    }, 400);
+                }
+                percentLabel.innerText = String(currentPercent).padStart(2, '0') + '%';
+                progBar.style.width = currentPercent + '%';
+            }, 100);
+        });
+
+        // 2. THEME CONTROLLER (Dark / Light Mode)
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const mobileThemeToggleBtn = document.getElementById('mobile-theme-toggle');
+
+        function initTheme() {
+            const storedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (storedTheme === 'dark' || (!storedTheme && systemPrefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', toggleTheme);
+        mobileThemeToggleBtn.addEventListener('click', toggleTheme);
+        initTheme();
+
+        // 3. BACKGROUND INTERACTIVE CANVAS GRID
+        const canvas = document.getElementById('interactive-grid-canvas');
+        const ctx = canvas.getContext('2d');
+        let mouseX = -1000;
+        let mouseY = -1000;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        if (window.innerWidth > 768) {
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            window.addEventListener('mouseleave', () => {
+                mouseX = -1000;
+                mouseY = -1000;
+            });
+
+            function drawDynamicGrid() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const step = 40;
+                const radius = 120;
+                
+                ctx.fillStyle = document.documentElement.classList.contains('dark') 
+                    ? 'rgba(59, 130, 246, 0.25)' 
+                    : 'rgba(37, 99, 235, 0.15)';
+
+                for (let x = 0; x < canvas.width; x += step) {
+                    for (let y = 0; y < canvas.height; y += step) {
+                        const dist = Math.hypot(x - mouseX, y - mouseY);
+                        if (dist < radius) {
+                            const size = (1 - dist / radius) * 4;
+                            ctx.beginPath();
+                            ctx.arc(x, y, size, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+                requestAnimationFrame(drawDynamicGrid);
+            }
+            drawDynamicGrid();
+        }
+
+        // 4. SCROLL REVEAL (Intersection Observer API)
+        const revealElements = document.querySelectorAll('.reveal');
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    scrollObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => scrollObserver.observe(el));
+
+        // 5. NAVIGATION SCROLL SPY (For desktop and active mobile status indicators)
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('#desktop-nav nav a');
+        const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+        window.addEventListener('scroll', () => {
+            let currentActiveSectionId = 'hero';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (window.pageYOffset >= sectionTop - 120) {
+                    currentActiveSectionId = section.getAttribute('id');
+                }
+            });
+
+            // Update mobile floating nav highlight
+            mobileNavLinks.forEach(link => {
+                if (link.getAttribute('data-section') === currentActiveSectionId) {
+                    link.classList.remove('text-neutral-400');
+                    link.classList.add('text-blue-600', 'dark:text-blue-400', 'scale-110');
+                } else {
+                    link.classList.remove('text-blue-600', 'dark:text-blue-400', 'scale-110');
+                    link.classList.add('text-neutral-400');
+                }
+            });
+        });
+
+        // 6. PORTFOLIO DYNAMIC OVERLAY MODAL
+        const projectModal = document.getElementById('project-modal');
+        const modalContent = document.getElementById('modal-content');
+
+        function openProjectModal(index) {
+            const data = projectsData[index];
+            if (!data) return;
+
+            // Generate features list
+            let featuresListHtml = '';
+            data.features.forEach(feat => {
+                featuresListHtml += `<li class="flex items-start space-x-2 font-light">
+                    <span class="text-blue-600 font-bold mt-1">✔</span>
+                    <span>${feat}</span>
+                </li>`;
+            });
+
+            modalContent.innerHTML = `
+                <div class="space-y-4">
+                    <span class="font-mono text-[10px] text-blue-600 tracking-wider">// PROJECT METRIC IDENTIFIER P0${index + 1}</span>
+                    <h2 class="text-3xl md:text-5xl font-display font-extrabold tracking-tight">${data.title}</h2>
+                    <p class="font-mono text-sm text-neutral-500">${data.tagline}</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4">
+                    <div class="md:col-span-2 space-y-6">
+                        <div>
+                            <h4 class="font-mono text-xs font-bold text-blue-600 mb-2">// 1.0 SYSTEM OVERVIEW (TINJAUAN PROYEK)</h4>
+                            <p class="text-sm font-light leading-relaxed opacity-90">${data.overview}</p>
+                        </div>
+
+                        <div>
+                            <h4 class="font-mono text-xs font-bold text-blue-600 mb-2">// 2.0 PROBLEM STATEMENT (PERMASALAHAN)</h4>
+                            <p class="text-sm font-light leading-relaxed opacity-90">${data.problem}</p>
+                        </div>
+
+                        <div>
+                            <h4 class="font-mono text-xs font-bold text-blue-600 mb-2">// 3.0 SOLUTION METHODOLOGY (SOLUSI)</h4>
+                            <p class="text-sm font-light leading-relaxed opacity-90">${data.solution}</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        ${data.architecture}
+
+                        <div>
+                            <h4 class="font-mono text-xs font-bold text-blue-600 mb-2">// FITUR KUNCI UTAMA</h4>
+                            <ul class="text-xs space-y-2">
+                                ${featuresListHtml}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-black/10 dark:border-white/10 pt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-mono text-xs font-bold text-blue-600 mb-2">// TANTANGAN TEKNIS</h4>
+                        <p class="text-xs opacity-75 leading-relaxed font-light">${data.challenges}</p>
+                    </div>
+                    <div>
+                        <h4 class="font-mono text-xs font-bold text-blue-600 mb-2">// INSIGHT & PEMBELAJARAN</h4>
+                        <p class="text-xs opacity-75 leading-relaxed font-light">${data.lessons}</p>
+                    </div>
+                </div>
+
+                <div class="border-t border-black/10 dark:border-white/10 pt-6 flex flex-col sm:flex-row gap-4 justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <a href="${data.github}" target="_blank" rel="noopener" class="px-5 py-2.5 border border-black dark:border-white font-mono text-xs tracking-wider hover:bg-neutral-100 dark:hover:bg-neutral-800">SOURCE REPOSITORY</a>
+                        <a href="${data.demo}" target="_blank" rel="noopener" class="px-5 py-2.5 bg-blue-600 text-white font-mono text-xs tracking-wider hover:bg-blue-700">EXPLORE DEPLOYMENT</a>
+                    </div>
+                    <span class="font-mono text-[9px] opacity-40">COMPILED SUCCESSFULLY.</span>
+                </div>
+            `;
+
+            projectModal.classList.remove('hidden');
+            projectModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        // Close functions
+        function closeProjectModal() {
+            projectModal.classList.add('hidden');
+            projectModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        projectModal.addEventListener('click', closeProjectModal);
+
+        // Escape Key Listener
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeProjectModal();
+                closeCertModal();
+            }
+        });
+
+        // 7. CERTIFICATIONS MODAL MANAGER
+        const certModal = document.getElementById('cert-modal');
+        const certTitle = document.getElementById('cert-title');
+        const certIssuer = document.getElementById('cert-issuer');
+        const certDesc = document.getElementById('cert-desc');
+
+        function openCertModal(title, issuer, year, description) {
+            certTitle.innerText = title;
+            certIssuer.innerText = `${issuer} · Issued ${year}`;
+            certDesc.innerText = description;
+
+            certModal.classList.remove('hidden');
+            certModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeCertModal() {
+            certModal.classList.add('hidden');
+            certModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        certModal.addEventListener('click', closeCertModal);
+
+        // 8. DYNAMIC BLOG CONTAINER TOGGLE (DEMONSTRATING ERROR / EMPTY STATE LOGIC)
+        const toggleBlogBtn = document.getElementById('toggle-blog-state');
+        const blogActiveGrid = document.getElementById('blog-state-active');
+        const blogEmptyContainer = document.getElementById('blog-state-empty');
+
+        toggleBlogBtn.addEventListener('click', () => {
+            if (blogActiveGrid.classList.contains('hidden')) {
+                blogActiveGrid.classList.remove('hidden');
+                blogEmptyContainer.classList.add('hidden');
+                toggleBlogBtn.innerText = 'TOGGLE EMPTY STATE';
+            } else {
+                blogActiveGrid.classList.add('hidden');
+                blogEmptyContainer.classList.remove('hidden');
+                toggleBlogBtn.innerText = 'RESTORE PUBLICATIONS';
+            }
+        });
+
+        // 9. CONTACT FORM MANAGER (NO ALERTS)
+        const contactForm = document.getElementById('portfolio-contact-form');
+        const formStatus = document.getElementById('form-status');
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Clear status styles
+            formStatus.className = "p-4 text-xs font-mono border";
+            formStatus.classList.remove('hidden');
+            formStatus.innerText = "TRANSMITTING DATA PACKETS TO HOST GATEWAY...";
+            formStatus.classList.add('bg-neutral-50', 'dark:bg-brand-cardDark', 'border-blue-600/20', 'text-blue-600');
+
+            // Simulate server delivery with a small micro-interaction timeout
+            setTimeout(() => {
+                formStatus.innerText = "TRANSMISSION SECURE. MEMORANDUM YAHYA DIAN PRASTYO BERHASIL DIKIRIM.";
+                formStatus.className = "p-4 text-xs font-mono border bg-emerald-500/5 border-emerald-500/20 text-emerald-600 dark:text-emerald-400";
+                
+                // Reset inputs
+                contactForm.reset();
+
+                // Clear message after 8 seconds
+                setTimeout(() => {
+                    formStatus.classList.add('hidden');
+                }, 8000);
+            }, 1800);
+        });
+
+    </script>
+</body>
+</html>
